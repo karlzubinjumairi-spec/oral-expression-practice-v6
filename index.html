@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Oral Examiner — V5</title>
+<style>
+:root{--navy:#16324f;--blue:#1769aa;--teal:#0f766e;--bg:#f4f7fb;--line:#dbe4ee}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#16324f;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(135deg,#16324f,#1769aa);color:white;padding:24px 20px}.head{max-width:1180px;margin:auto;display:flex;justify-content:space-between;gap:20px;align-items:center}
+main{max-width:1180px;margin:auto;padding:22px}.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;margin:16px 0;box-shadow:0 10px 30px #16324f0d}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.theme{padding:18px;border:2px solid var(--line);border-radius:16px;background:#fff;text-align:left;cursor:pointer}.theme:hover{border-color:var(--blue)}
+.badge{display:inline-block;padding:5px 9px;border-radius:99px;background:#e8f2ff;color:var(--blue);font-size:12px;font-weight:800}.muted{color:#64748b}
+button{border:0;border-radius:11px;padding:12px 16px;font-weight:800;cursor:pointer}.primary{background:var(--blue);color:#fff}.secondary{background:#e8eef5;color:#16324f}.danger{background:#fee4e2;color:#b42318}
+.controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:12px 0}input,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:11px;font:inherit}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:20px;align-items:center}.hero img{width:100%;border-radius:18px;box-shadow:0 12px 28px #16324f22}.hidden{display:none}
+.timer{text-align:center;font-size:50px;font-weight:900}.bar{height:9px;background:#e7edf3;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--teal)}
+video{width:100%;max-height:420px;border-radius:15px;background:#101820}.question{font-size:21px;line-height:1.5}.score{font-size:56px;font-weight:900;color:var(--blue)}.feedback{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.f{border:1px solid var(--line);border-radius:12px;padding:12px}.meter{height:8px;background:#e5e7eb;border-radius:99px;overflow:hidden}.meter i{display:block;height:100%;background:var(--blue)}
+table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.head{display:block}.timer{font-size:40px}}
+
+.v6nav{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.v6pill{padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;font-weight:800;cursor:pointer}.v6pill.active{background:var(--blue);color:#fff}
+.panel{background:#f8fafc;border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{padding:7px 10px;border-radius:999px;background:#e8f2ff;color:#1769aa;font-weight:700;font-size:13px}.phgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.ph{padding:12px;border-radius:12px;background:#fff;border:1px solid var(--line)}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.stat{padding:16px;border:1px solid var(--line);border-radius:14px;background:#fff}.stat b{font-size:28px}
+</style></head>
+<body>
+<header><div class="head"><div><h1 style="margin:0">Madrasah Aljunied Al-Islamiah</h1><p style="margin:.4rem 0">SLH Department · AI Oral Examiner V5</p></div><button class="secondary" onclick="dashboard()">Dashboard Guru</button></div></header>
+<main>
+<section id="home" class="card"><div class="hero"><div><span class="badge">VERSI 5 · AI ORAL EXAMINER</span><h2>Latihan Lisan Bahasa Melayu yang lengkap</h2><p>25 situasi peperiksaan, 5 tema, persediaan 30 saat, rakaman maksimum 4 minit, transkripsi, penilaian AI dan laporan guru.</p><div class="controls" style="justify-content:flex-start"><button class="primary" onclick="studentForm()">Mula sebagai Pelajar</button><button class="secondary" onclick="dashboard()">Lihat Dashboard</button></div></div><img src="images/01_Pemakanan_Tidak_Sihat.svg" alt="Contoh situasi latihan"></div></section>
+
+<section id="student" class="card hidden"><h2>Maklumat Pelajar</h2><label>Nama<input id="name" placeholder="Nama pelajar"></label><br><label>Kelas<input id="className" placeholder="Contoh: Menengah 3"></label><div class="controls"><button class="primary" onclick="register()">Teruskan</button></div></section>
+<section id="themes" class="card hidden"><h2>1. Pilih Tema</h2><div id="themeGrid" class="grid"></div></section>
+<section id="items" class="card hidden"><h2>2. Pilih Situasi Peperiksaan</h2><div id="itemGrid" class="grid"></div></section>
+
+<section id="exam" class="hidden">
+<div class="card">
+<span id="examTheme" class="badge"></span><h2 id="examTitle"></h2>
+<img id="examImage" style="width:100%;border-radius:16px;border:1px solid var(--line)" alt="Gambar peperiksaan">
+<p id="examQuestion" class="question"></p>
+<div class="v6nav"><button class="v6pill active" id="practiceMode" onclick="setMode('Practice')">🧠 Practice</button><button class="v6pill" id="examMode" onclick="setMode('Exam')">🎓 Exam</button></div>
+<div id="ideaPanel" class="panel"><b>💡 Idea Builder — 30–60 saat</b><ol id="ideaList"></ol><div class="phgrid" id="phGrid"></div></div>
+<div class="panel"><b>📚 Vocabulary Booster</b><div id="vocabChips" class="chips"></div></div>
+<div class="panel"><details><summary><b>⭐ Contoh jawapan model</b></summary><p id="modelAnswer"></p></details></div>
+
+<div class="card" style="background:#f8fafc"><b>🎭 AI Examiner</b><p class="muted">Dalam deployment HeyGen, avatar guru anda akan muncul di sini dan menyampaikan arahan secara automatik.</p><video id="avatarVideo" class="hidden" controls></video></div>
+<h3>Fasa A — Persediaan</h3><div id="prepTimer" class="timer">00:30</div><div class="bar"><i id="prepBar"></i></div><div class="controls"><button id="prepBtn" class="primary" onclick="startPrep()">Mula 30 Saat</button></div>
+<div id="recordArea" class="hidden"><h3>Fasa B — Persembahan</h3><div id="examTimer" class="timer">04:00</div><div class="bar"><i id="examBar"></i></div><p id="recordStatus" class="muted"></p><video id="studentVideo" class="hidden" controls></video><div class="controls"><button class="primary" onclick="startRecording()">🎙️ Mula Rakaman</button><button class="danger" onclick="stopRecording()">⏹ Tamat Rakaman</button></div></div>
+</div>
+<div class="card"><h3>Fasa C — AI Assessment</h3><textarea id="transcript" rows="8" placeholder="Transkrip akan muncul di sini."></textarea><div class="controls"><button class="secondary" onclick="transcribe()">📝 Transkripsikan Rakaman</button><button class="primary" onclick="assess()">🤖 Nilai Persembahan</button></div><p id="message" class="muted"></p></div>
+</section>
+
+<section id="result" class="hidden"><div class="card"><h2>Laporan Persembahan</h2><div id="total" class="score"></div><p id="level"></p><div id="scores" class="feedback"></div></div>
+<div class="card"><h3>✅ Kekuatan</h3><ul id="strengths"></ul><h3>🎯 Penambahbaikan</h3><ul id="improvements"></ul><h3>📚 Kosa Kata Disyorkan</h3><p id="vocab"></p><h3>👨‍🏫 Nota Guru</h3><p id="teacher"></p></div>
+<div class="card"><h3>Transkrip</h3><pre id="resultTranscript" style="white-space:pre-wrap;font:inherit"></pre></div>
+<div class="controls"><button class="primary" onclick="showThemes()">Latihan Seterusnya</button><button class="secondary" onclick="dashboard()">Dashboard Guru</button></div></section>
+
+<section id="dashboard" class="hidden"><div class="card"><h2>Dashboard Guru — V6</h2><div id="stats" class="statgrid"></div><div class="controls" style="justify-content:flex-start"><button class="secondary" onclick="exportCSV()">⬇️ Eksport CSV</button></div><p class="muted">Paparan ringkas prestasi pelajar. Versi production boleh ditambah dengan login/SSO, database, eksport dan analitik kelas.</p><table><thead><tr><th>Tarikh</th><th>Pelajar</th><th>Kelas</th><th>Latihan</th><th>Markah</th><th>Mod</th></tr></thead><tbody id="dashRows"></tbody></table></div></section>
+</main>
+<script>
+let DATA=[],student=null,current=null,media=null,chunks=[],audioBlob=null,prep=30,examTime=240,pt,et,speechRec=null,liveTranscript="";
+const $=id=>document.getElementById(id);const hide=()=>["home","student","themes","items","exam","result","dashboard"].forEach(id=>$(id).classList.add("hidden"));
+fetch("data.json").then(r=>r.json()).then(d=>{DATA=d;showThemes()});
+function studentForm(){hide();$("student").classList.remove("hidden")}
+async function register(){let n=$("name").value.trim();if(!n)return alert("Masukkan nama.");student={name:n,className:$("className").value.trim()};showThemes()}
+function showThemes(){hide();$("themes").classList.remove("hidden");let themes=[...new Set(DATA.map(x=>x.theme))];$("themeGrid").innerHTML=themes.map(t=>`<button class="theme" onclick='pickTheme(${JSON.stringify(t)})'><span class="badge">Tema</span><h3>${t}</h3><p class="muted">5 situasi</p></button>`).join("")}
+function pickTheme(t){hide();$("items").classList.remove("hidden");let arr=DATA.filter(x=>x.theme===t);$("itemGrid").innerHTML=arr.map(x=>`<button class="theme" onclick="pickItem(${x.id})"><span class="badge">Latihan ${x.id}</span><h3>${x.title}</h3><p class="muted">${x.scene}</p></button>`).join("")}
+function pickItem(id){current=DATA.find(x=>x.id===id);hide();$("exam").classList.remove("hidden");$("examTheme").textContent=current.theme;$("examTitle").textContent=current.title;$("examImage").src=current.image;$("examQuestion").textContent=current.question;renderV6Panels();resetExam()}
+
+let currentMode="Practice";
+function setMode(m){currentMode=m;$("practiceMode").classList.toggle("active",m==="Practice");$("examMode").classList.toggle("active",m==="Exam");$("ideaPanel").style.display=m==="Practice"?"block":"none";}
+function renderV6Panels(){if(!current)return;$("ideaList").innerHTML=current.idea_builder.map(x=>`<li>${x}</li>`).join("");$("phGrid").innerHTML=Object.entries(current.phskpc).map(([k,v])=>`<div class="ph"><b>${k}</b><br>${v}</div>`).join("");$("vocabChips").innerHTML=current.vocabulary.map(x=>`<span class="chip">${x}</span>`).join("");$("modelAnswer").textContent=current.model_answer;setMode(currentMode);}
+
+function resetExam(){clearInterval(pt);clearInterval(et);prep=30;examTime=240;$("prepTimer").textContent="00:30";$("examTimer").textContent="04:00";$("prepBar").style.width="0";$("examBar").style.width="0";$("recordArea").classList.add("hidden");$("prepBtn").disabled=false;$("studentVideo").classList.add("hidden");$("transcript").value="";audioBlob=null;liveTranscript=""}
+function startPrep(){$("prepBtn").disabled=true;pt=setInterval(()=>{prep--;$("prepTimer").textContent="00:"+String(prep).padStart(2,"0");$("prepBar").style.width=((30-prep)/30*100)+"%";if(prep<=0){clearInterval(pt);$("recordArea").classList.remove("hidden");$("recordStatus").textContent="Masa persediaan tamat. Sila mulakan persembahan."}},1000)}
+async function startRecording(){try{let stream=await navigator.mediaDevices.getUserMedia({audio:true});
+try{
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(SR){speechRec=new SR();speechRec.lang="ms-SG";speechRec.continuous=true;speechRec.interimResults=true;
+ speechRec.onresult=e=>{let t="";for(let i=e.resultIndex;i<e.results.length;i++){t+=e.results[i][0].transcript+" ";}liveTranscript+=t;};
+ speechRec.start();
+ }
+}catch(_){}
+chunks=[];media=new MediaRecorder(stream);media.ondataavailable=e=>chunks.push(e.data);media.onstop=()=>{stream.getTracks().forEach(t=>t.stop());try{if(speechRec)speechRec.stop()}catch(_){}audioBlob=new Blob(chunks,{type:"audio/webm"});$("studentVideo").src=URL.createObjectURL(audioBlob);$("studentVideo").classList.remove("hidden");$("recordStatus").textContent="Rakaman siap."};media.start();examTime=240;et=setInterval(()=>{examTime--;let m=String(Math.floor(examTime/60)).padStart(2,"0"),s=String(examTime%60).padStart(2,"0");$("examTimer").textContent=m+":"+s;$("examBar").style.width=((240-examTime)/240*100)+"%";if(examTime<=0)stopRecording()},1000)}catch(e){$("recordStatus").textContent="Akses mikrofon gagal: "+e.message}}
+function stopRecording(){clearInterval(et);if(media&&media.state!=="inactive")media.stop();if(liveTranscript.trim())$("transcript").value=liveTranscript.trim();}
+async function transcribe(){if(liveTranscript.trim()){$("transcript").value=liveTranscript.trim();$("message").textContent="Transkripsi suara pelayar tersedia. Sila semak teks sebelum menilai.";return;}if(!audioBlob)return $("message").textContent="Sila rakam dahulu.";$("message").textContent="Sedang mentranskripsikan…";try{let r=await fetch("/api/transcribe",{method:"POST",headers:{"Content-Type":"audio/webm"},body:audioBlob}),d=await r.json();if(!r.ok)throw Error(d.error);$("transcript").value=d.text||"";$("message").textContent="Transkripsi selesai."}catch(e){$("message").textContent=e.message}}
+async function assess(){let tr=$("transcript").value.trim();if(!tr)return $("message").textContent="Sila transkripsikan rakaman dahulu.";$("message").textContent="AI sedang menilai…";try{let r=await fetch("/api/assess",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:current.question,transcript:tr})}),d=await r.json();if(!r.ok)throw Error(d.error);hide();$("result").classList.remove("hidden");$("total").textContent=d.total+"/100";$("level").textContent=d.level;$("scores").innerHTML=Object.entries(d.scores).map(([k,v])=>`<div class="f"><b>${k.replaceAll("_"," ")}</b><div class="meter"><i style="width:${v*10}%"></i></div>${v}/10</div>`).join("");$("strengths").innerHTML=d.strengths.map(x=>`<li>${x}</li>`).join("");$("improvements").innerHTML=d.improvements.map(x=>`<li>${x}</li>`).join("");$("vocab").textContent=d.vocabulary.join(", ");$("teacher").textContent=d.teacher_note;$("resultTranscript").textContent=tr;await fetch("/api/attempt",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({student,exercise:current.title,theme:current.theme,score:d.total,level:d.level,mode:currentMode})})}catch(e){$("message").textContent=e.message}}
+
+async function dashboard(){hide();$("dashboard").classList.remove("hidden");let r=await fetch("/api/dashboard"),d=await r.json(),a=d.attempts||[],scores=a.map(x=>Number(x.score)).filter(Number.isFinite),avg=scores.length?Math.round(scores.reduce((p,c)=>p+c,0)/scores.length):0,best=scores.length?Math.max(...scores):0;$("stats").innerHTML=`<div class="stat">Percubaan<br><b>${a.length}</b></div><div class="stat">Purata<br><b>${avg}</b>/100</div><div class="stat">Terbaik<br><b>${best}</b>/100</div><div class="stat">Pelajar<br><b>${new Set(a.map(x=>x.student?.name)).size}</b></div>`;$("dashRows").innerHTML=a.slice().reverse().map(x=>`<tr><td>${new Date(x.date).toLocaleString("ms-SG")}</td><td>${x.student?.name||""}</td><td>${x.student?.className||""}</td><td>${x.exercise||""}</td><td><b>${x.score}</b>/100</td><td>${x.mode||"Practice"}</td></tr>`).join("")||"<tr><td colspan=6>Belum ada rekod.</td></tr>";}
+function exportCSV(){fetch("/api/dashboard").then(r=>r.json()).then(d=>{let rows=[["Tarikh","Pelajar","Kelas","Latihan","Tema","Markah","Tahap","Mod"],...(d.attempts||[]).map(x=>[x.date,x.student?.name||"",x.student?.className||"",x.exercise||"",x.theme||"",x.score||"",x.level||"",x.mode||"Practice"])],csv=rows.map(r=>r.map(v=>`"${String(v).replaceAll('"','""')}"`).join(",")).join("\n"),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="oral_expression_v6_report.csv";a.click();});}
+</script></body></html>

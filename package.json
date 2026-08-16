@@ -1,0 +1,9 @@
+{
+  "name": "oral-expression-practice-v6",
+  "version": "6.0.0",
+  "private": true,
+  "description": "Madrasah Aljunied Al-Islamiah Oral Expression Practice V6",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
